@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.8 — 2026-11-26
+
+- 修安装文档把 profile 写死成 `desktop` 的错：`dsh web` 跑的是 `web` profile，而 `desktop` profile 由桌面应用独占，命令行执行 `dsh plugin --profile desktop …` 会被 launcher 直接拒掉（`error: profile "desktop" is managed exclusively by the Electron application`）——照旧文档装等于没装，界面上什么都不会出现
+- README（中英）与 DIST-README 改成按运行方式给命令：`dsh web` 用 `--profile web`，桌面端在 设置 → 插件 → 安装；并补一条「装完没看到标签」的自查
+- `install.sh` / `install.ps1` 不再默认 `desktop`：省略 `DSH_PROFILE` / `-Profile` 时自动挑唯一存在的 profile，`web` 与 `desktop` 同时存在则要求显式指定，都没有时列出已有 profile
+
 ## 0.2.7 — 2026-11-19
 
 - 入口回到会话顶部标签行（0.2.6 的改动作废）：重新注册 `conversation.view`（id `prompt-inject`、order 900、label「提示词注入」、`inject: sessionInject`），把 `InjectView` 与 `.pinin-view` 那组样式一起恢复（含半透明主题下的卡片底色与描边）；`conversation.composer.dock` 的注册再次删除

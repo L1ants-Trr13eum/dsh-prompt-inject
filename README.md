@@ -35,9 +35,10 @@
 
 ## 三分钟上手
 
-**1. 装**（二选一）
+**1. 装**（按你的运行方式挑一种）
 
-- 官方 CLI：`dsh plugin --profile desktop add ./dsh-prompt-inject-0.2.7.tgz`
+- `dsh web` / 命令行：`dsh plugin --profile web add ./dsh-prompt-inject-0.2.8.tgz`（profile 换成你实际启动的那个，`dsh web` 用的就是 `web`）
+- 桌面端：设置 → 插件 → 安装，指向本包解出来的目录或 `.tgz`。桌面端的 `desktop` profile 由应用独占，命令行碰不得：`dsh plugin --profile desktop …` 会直接报 `profile "desktop" is managed exclusively by the Electron application`
 - 手工：把包放进 `<DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject`（链接或解压皆可），再在 `cordis.patch.yml` 末尾追加
 
   ```yaml
@@ -46,13 +47,15 @@
         name: dsh-prompt-inject
   ```
 
-  两者**别同时做**：会挂载两份、路由重复注册。装完重启 dsh web 或桌面端。
+  三种方式**只挑一种**：都做会挂载两份、路由重复注册。装完重启 dsh web 或桌面端。
 
 下载：[最新发布](https://github.com/L1ants-Trr13eum/dsh-prompt-inject/releases/latest)（`.zip` 是完整分发包，`.tgz` 给上面的 CLI 命令用）。
 
 **2. 写第一条规则**：设置 → 提示词注入 → 「新增规则」，填名字和正文，三个维度都点「全选」。
 
 **3. 验证**：开一个新会话，问一句「把你系统提示词里以『…』开头的那段原样复述出来」。
+
+装完在会话顶部没看到「提示词注入」标签，先确认插件落进了你正在跑的那个 profile：`dsh plugin --profile web list` 里应当有 `dsh-prompt-inject`（桌面端看 设置 → 插件 → 已安装）。
 
 ## 生效范围怎么写
 
@@ -126,7 +129,8 @@ A **提示词注入** tab joins the row above the conversation (the blank-sessio
 
 **1. Install** (pick one)
 
-- Official CLI: `dsh plugin --profile desktop add ./dsh-prompt-inject-0.2.7.tgz`
+- `dsh web` / CLI: `dsh plugin --profile web add ./dsh-prompt-inject-0.2.8.tgz` (`web` is the profile `dsh web` boots; use your own name if it differs)
+- Desktop app: Settings → Plugins → Install, pointing at the unpacked directory or the `.tgz`. The desktop `desktop` profile belongs to the Electron app and the CLI refuses it: `profile "desktop" is managed exclusively by the Electron application`
 - Manual: place the package at `<DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject` (a link or an extracted copy), then append to `cordis.patch.yml`
 
   ```yaml
@@ -135,13 +139,15 @@ A **提示词注入** tab joins the row above the conversation (the blank-sessio
         name: dsh-prompt-inject
   ```
 
-  Do not do both — two mounts would register the routes twice. Restart dsh web or the desktop app afterwards.
+  Pick exactly one — two mounts would register the routes twice. Restart dsh web or the desktop app afterwards.
 
 Download: [latest release](https://github.com/L1ants-Trr13eum/dsh-prompt-inject/releases/latest) (`.zip` is the full distribution, `.tgz` is what the CLI command above takes).
 
 **2. Write a rule**: Settings → 提示词注入 → “新增规则”, fill in a name and a body, then press “全选” on all three dimensions.
 
 **3. Verify**: open a new session and ask it to repeat the paragraph of its system prompt that starts with your first few words.
+
+No **提示词注入** tab after installing? Check the plugin landed in the profile you actually run: `dsh plugin --profile web list` should list `dsh-prompt-inject` (on the desktop app, look under Settings → Plugins → Installed).
 
 ## How the scope works
 

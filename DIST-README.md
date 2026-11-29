@@ -1,4 +1,4 @@
-# dsh-prompt-inject 0.2.7 — 安装说明
+# dsh-prompt-inject 0.2.8 — 安装说明
 
 把若干段提示词按条件（代理模式 / 推理等级 / 权限预设）追加进 DSH 会话的系统提示词，并在「设置 → 提示词注入」里用一个卡片管理。
 
@@ -7,31 +7,33 @@
 | 路径 | 说明 |
 |---|---|
 | `package/` | 插件本体（host 半区 `lib/host/`、浏览器半区 `lib/client/`、`cordis.patch.yml`） |
-| `dsh-prompt-inject-0.2.7.tgz` | 同一份本体的官方打包格式，走 CLI 安装时用它 |
+| `dsh-prompt-inject-0.2.8.tgz` | 同一份本体的官方打包格式，走 CLI 安装时用它 |
 | `install.sh` / `install.ps1` | 手工安装：复制到 profile 的 node_modules 并写入挂载行 |
 | `uninstall.sh` / `uninstall.ps1` | 反向操作（只删自己写入的行，配置数据保留） |
 
 ## 要求
 
-- DSH 桌面版或 `dsh web`，profile 目录已存在（默认 `~/.dsh/profiles/desktop`）
+- DSH 桌面版或 `dsh web`。`dsh web` 跑的是 `web` profile，桌面版跑的是应用独占的 `desktop` profile —— 装哪个由你启动哪个决定；**命令行不能用 `--profile desktop`**，会报 `profile "desktop" is managed exclusively by the Electron application`
 - Node ≥ 22（只在自检时用到；插件本身零依赖、零构建）
 
 ## 装法 A：官方 CLI（推荐）
 
 ```bash
-dsh plugin --profile desktop add ./dsh-prompt-inject-0.2.7.tgz
+dsh plugin --profile web add ./dsh-prompt-inject-0.2.8.tgz
 ```
 
-CLI 会把包加入 `dsh.profile.bundles` 并合并包内的 `cordis.patch.yml`。
+`--profile` 填你实际启动的那个 profile（`dsh web` 就是 `web`）。CLI 会把包加入 `dsh.profile.bundles` 并合并包内的 `cordis.patch.yml`。
+
+桌面版请在应用里装：设置 → 插件 → 安装，指向解出来的目录或 `.tgz`。
 
 ## 装法 B：脚本（A 不可用时）
 
 ```bash
-# Linux / macOS / Git-Bash
-DSH_HOME=~/.dsh DSH_PROFILE=desktop ./install.sh
+# Linux / macOS / Git-Bash（DSH_PROFILE 省略时自动挑：只有一个 profile 就用它）
+DSH_HOME=~/.dsh DSH_PROFILE=web ./install.sh
 
 # Windows PowerShell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile web
 ```
 
 脚本做两件事：把 `package/` 复制成 `<profile>/node_modules/dsh-prompt-inject`；在 `cordis.patch.yml` 末尾追加一条 `- insert:`（已存在则跳过，**A/B 只能选一**）。

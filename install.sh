@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # dsh-prompt-inject installer (Linux/macOS, or Git-Bash on Windows).
 #
-#   ./install.sh                      # ~/.dsh + profile "desktop"
+#   ./install.sh                      # ~/.dsh + the only profile found (web or desktop)
 #   DSH_HOME=/x DSH_PROFILE=web ./install.sh
 #
 # Copies package/ into <DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject
@@ -12,8 +12,24 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC="$HERE/package"
 DSH_HOME=${DSH_HOME:-$HOME/.dsh}
-DSH_PROFILE=${DSH_PROFILE:-desktop}
-PROFILE_DIR="$DSH_HOME/profiles/$DSH_PROFILE"
+PROFILES_DIR="$DSH_HOME/profiles"
+
+if [ -z "${DSH_PROFILE:-}" ]; then
+  if [ -d "$PROFILES_DIR/web" ] && [ -d "$PROFILES_DIR/desktop" ]; then
+    echo "web 与 desktop 两个 profile 都在，挑一个：桌面版用 DSH_PROFILE=desktop，dsh web 用 DSH_PROFILE=web" >&2
+    exit 1
+  elif [ -d "$PROFILES_DIR/web" ]; then
+    DSH_PROFILE=web
+  elif [ -d "$PROFILES_DIR/desktop" ]; then
+    DSH_PROFILE=desktop
+  else
+    echo "找不到可安装的 profile：$PROFILES_DIR 下有 $(ls -1 "$PROFILES_DIR" 2>/dev/null | tr '\n' ' ')，用 DSH_PROFILE 指定" >&2
+    exit 1
+  fi
+  echo "自动选中 profile：$DSH_PROFILE"
+fi
+
+PROFILE_DIR="$PROFILES_DIR/$DSH_PROFILE"
 TARGET="$PROFILE_DIR/node_modules/dsh-prompt-inject"
 PATCH="$PROFILE_DIR/cordis.patch.yml"
 
