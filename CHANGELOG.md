@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9 — 2026-11-30
+
+- 收紧本机 HTTP 入口的闸：以前只比对 `Origin` 与 `Host` 是否一致，一个把域名重新解析到 127.0.0.1 的网页可以让两者一致，从而读到规则文本、改掉注入内容。现在 `Host` 必须是本机名（`localhost` / `127.0.0.1` / `[::1]`）、本服务实际绑定的那个地址，或 `DSH_PROMPT_INJECT_ALLOWED_HOSTS` 里点名的名字；反向代理/内网穿透场景用这个环境变量显式放行。
+- GET 也过同一道闸：`/config`、`/options`、`/session` 从外来 Origin 读取一律 403，响应体不带任何规则内容。
 ## 0.2.8 — 2026-11-26
 
 - 修安装文档把 profile 写死成 `desktop` 的错：`dsh web` 跑的是 `web` profile，而 `desktop` profile 由桌面应用独占，命令行执行 `dsh plugin --profile desktop …` 会被 launcher 直接拒掉（`error: profile "desktop" is managed exclusively by the Electron application`）——照旧文档装等于没装，界面上什么都不会出现

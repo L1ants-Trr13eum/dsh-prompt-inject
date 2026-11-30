@@ -37,7 +37,7 @@
 
 **1. 装**（按你的运行方式挑一种）
 
-- `dsh web` / 命令行：`dsh plugin --profile web add ./dsh-prompt-inject-0.2.8.tgz`（profile 换成你实际启动的那个，`dsh web` 用的就是 `web`）
+- `dsh web` / 命令行：`dsh plugin --profile web add ./dsh-prompt-inject-0.2.9.tgz`（profile 换成你实际启动的那个，`dsh web` 用的就是 `web`）
 - 桌面端：设置 → 插件 → 安装，指向本包解出来的目录或 `.tgz`。桌面端的 `desktop` profile 由应用独占，命令行碰不得：`dsh plugin --profile desktop …` 会直接报 `profile "desktop" is managed exclusively by the Electron application`
 - 手工：把包放进 `<DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject`（链接或解压皆可），再在 `cordis.patch.yml` 末尾追加
 
@@ -82,6 +82,12 @@
 - 追加位置固定在 persona 段。若某个预设把该段声明为 complete，宿主会在本插件之后还原它，追加内容会被丢弃（当前内置与常见第三方预设都没有这个声明）
 - 会话级覆盖不落盘，重启即失效
 - 推理等级的候选值有 2 分钟缓存，切换模型后最多两分钟才会刷新
+
+## 安全边界
+
+策略接口只对本机开放。请求的 `Host` 必须是本机名（`localhost` / `127.0.0.1` / `[::1]`）、本服务实际绑定的地址，或环境变量 `DSH_PROMPT_INJECT_ALLOWED_HOSTS` 里点名的名字（逗号分隔）；带 `Origin` 的请求还必须与 `Host` 完全一致。读和写都过这道闸。
+
+把域名重新解析到 127.0.0.1 的网页可以骗过「`Origin` 与 `Host` 一致」这一步，所以 `Host` 本身也要是本机名才放行。用反向代理或内网穿透访问 `dsh web` 的，把对外那个域名写进 `DSH_PROMPT_INJECT_ALLOWED_HOSTS` 再重启宿主。
 
 ## 许可
 
@@ -129,7 +135,7 @@ A **提示词注入** tab joins the row above the conversation (the blank-sessio
 
 **1. Install** (pick one)
 
-- `dsh web` / CLI: `dsh plugin --profile web add ./dsh-prompt-inject-0.2.8.tgz` (`web` is the profile `dsh web` boots; use your own name if it differs)
+- `dsh web` / CLI: `dsh plugin --profile web add ./dsh-prompt-inject-0.2.9.tgz` (`web` is the profile `dsh web` boots; use your own name if it differs)
 - Desktop app: Settings → Plugins → Install, pointing at the unpacked directory or the `.tgz`. The desktop `desktop` profile belongs to the Electron app and the CLI refuses it: `profile "desktop" is managed exclusively by the Electron application`
 - Manual: place the package at `<DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject` (a link or an extracted copy), then append to `cordis.patch.yml`
 
@@ -174,6 +180,12 @@ Overrides live in host memory only: they disappear when the session ends or the 
 - The text is appended inside the persona section. If a preset declares that section complete, the host restores it after this plugin runs and the append is lost (no built-in or common third-party preset does this today)
 - Per-session overrides are not persisted; a restart clears them
 - Reasoning-effort candidates are cached for two minutes, so a model switch may take up to two minutes to show up
+
+## Security boundary
+
+The policy routes are local-only. A request's `Host` must be this machine (`localhost`, `127.0.0.1`, `[::1]`), the address this server actually bound, or a name listed in `DSH_PROMPT_INJECT_ALLOWED_HOSTS` (comma separated); a request that carries an `Origin` must match that `Host` exactly. Reads and writes pass the same gate.
+
+A page that re-resolves its own domain to 127.0.0.1 makes `Origin` and `Host` agree, so agreement alone is not enough — the `Host` has to name this machine. Behind a reverse proxy or tunnel, list the public hostname in `DSH_PROMPT_INJECT_ALLOWED_HOSTS` and restart the host.
 
 ## License
 

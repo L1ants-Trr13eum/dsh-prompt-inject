@@ -75,7 +75,45 @@ test('isSameOrigin accepts a missing Origin, and only a matching host otherwise'
   ok(!isSameOrigin({ headers: { host: HOST, origin: 'http://evil.example' } }), 'foreign host')
   ok(!isSameOrigin({ headers: { host: HOST, origin: 'not a url' } }), 'malformed origin')
   ok(!isSameOrigin({ headers: { origin: 'http://' + HOST } }), 'origin without host')
-  ok(isSameOrigin({}), 'no headers at all')
+  ok(!isSameOrigin({}), 'no headers at all')
+  ok(isSameOrigin({ headers: { host: 'localhost:58499' } }), 'localhost is this machine')
+  ok(isSameOrigin({ headers: { host: '[::1]:58499' } }), 'the IPv6 loopback is this machine')
+})
+
+test('a rebinding host is refused even when Origin agrees with it', () => {
+  const rebinding = { headers: { host: 'evil.example:58499', origin: 'http://evil.example:58499' } }
+  ok(!isSameOrigin(rebinding), 'the browser resolves evil.example to 127.0.0.1, so Origin matches Host')
+  ok(!isSameOrigin({ headers: { host: 'evil.example:58499' } }), 'and no Origin is not an invitation either')
+  ok(!isSameOrigin({ headers: { host: '192.168.1.9:58499', origin: 'http://192.168.1.9:58499' }, socket: { localAddress: '127.0.0.1' } }), 'a foreign address is not this socket')
+  ok(isSameOrigin({ headers: { host: '192.168.1.9:58499', origin: 'http://192.168.1.9:58499' }, socket: { localAddress: '192.168.1.9' } }), 'a LAN address the server itself holds is fine')
+  ok(!isSameOrigin({ headers: { host: HOST, origin: 'http://127.0.0.1:60000' } }), 'a different port is a different origin')
+})
+
+test('DSH_PROMPT_INJECT_ALLOWED_HOSTS admits an extra name', () => {
+  const before = process.env.DSH_PROMPT_INJECT_ALLOWED_HOSTS
+  const tunnelled = { headers: { host: 'dsh.example.com', origin: 'http://dsh.example.com' } }
+  ok(!isSameOrigin(tunnelled), 'refused while the allowlist is empty')
+  process.env.DSH_PROMPT_INJECT_ALLOWED_HOSTS = 'other.example, DSH.example.com'
+  try {
+    ok(isSameOrigin(tunnelled), 'admitted once the operator names it')
+    ok(!isSameOrigin({ headers: { host: 'not-listed.example' } }), 'and only that name')
+  } finally {
+    if (before === undefined) delete process.env.DSH_PROMPT_INJECT_ALLOWED_HOSTS
+    else process.env.DSH_PROMPT_INJECT_ALLOWED_HOSTS = before
+  }
+})
+
+test('reads from a foreign origin are refused too', async () => {
+  const foreign = { host: HOST, origin: 'http://evil.example' }
+  const stored = readConfig()
+  for (const [name, route] of [['config', handlers.config], ['options', handlers.options]]) {
+    const res = await get(route, { headers: foreign })
+    eq(res.status, 403, name + ' refuses a foreign read')
+    eq(res.payload().ok, false)
+  }
+  const res = await get(handlers.session, { headers: foreign })
+  eq(res.status, 403, 'session refuses a foreign read')
+  eq(readConfig(), stored, 'no read changes the config')
 })
 
 test('GET config serves the default while no file exists and does not create one', async () => {
