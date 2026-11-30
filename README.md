@@ -83,6 +83,21 @@
 - 会话级覆盖不落盘，重启即失效
 - 推理等级的候选值有 2 分钟缓存，切换模型后最多两分钟才会刷新
 
+## 代价：前缀缓存
+
+服务端把系统提示词连同对话当成一条前缀来缓存，命中要求前缀逐字节一致。注入文本落在 persona 段，所以**改一次就让下一次请求的整段前缀重算**，再下一次恢复命中。
+
+代价是「改一次付一次」，不是每轮都付。追加的内容只由命中的规则正文拼成：没有时间戳、没有计数器，规则里写 `{{...}}` 还会被转义成字面量。同样的配置加同样的事实，拼出来就是同样的字节。
+
+这四种情况会换前缀：
+
+- 新增、编辑、启停规则
+- 设或清「会话覆盖」
+- 条件命中集自己变了（进 plan mode、改推理等级、换权限档）
+- 装或卸本插件
+
+一次重算约等于把当前全部上下文按未命中价再算一遍，命中价大致是它的十分之一，差额约等于「上下文 × 未命中单价 × 0.9」。要改就一次改完，别边跑边微调。和「重开会话」比：重开省 token 但丢对话，前缀换了就得重算一次，没有第三条路。
+
 ## 安全边界
 
 策略接口只对本机开放。请求的 `Host` 必须是本机名（`localhost` / `127.0.0.1` / `[::1]`）、本服务实际绑定的地址，或环境变量 `DSH_PROMPT_INJECT_ALLOWED_HOSTS` 里点名的名字（逗号分隔）；带 `Origin` 的请求还必须与 `Host` 完全一致。读和写都过这道闸。
@@ -180,6 +195,21 @@ Overrides live in host memory only: they disappear when the session ends or the 
 - The text is appended inside the persona section. If a preset declares that section complete, the host restores it after this plugin runs and the append is lost (no built-in or common third-party preset does this today)
 - Per-session overrides are not persisted; a restart clears them
 - Reasoning-effort candidates are cached for two minutes, so a model switch may take up to two minutes to show up
+
+## Caching cost
+
+The provider caches the system prompt together with the conversation as one prefix, and a hit requires that prefix to match byte for byte. The appended text sits inside the persona section, so **one change makes the next request recompute the whole prefix**; the request after that hits again.
+
+You pay once per change, not once per turn. The appended text is nothing but the bodies of the matching rules: no timestamps, no counters, and `{{...}}` written in a rule is escaped to a literal. Same config plus same facts gives the same bytes.
+
+Four things swap the prefix:
+
+- adding, editing, enabling or disabling a rule
+- setting or clearing a per-session override
+- the matched set changing on its own (entering plan mode, changing reasoning effort or permission tier)
+- installing or removing this plugin
+
+One recompute costs roughly the entire current context at the miss price; a hit costs about a tenth of that, so the difference is about `context × miss price × 0.9`. Batch your edits instead of tuning while a run is in progress. Against restarting the session: a restart saves tokens and loses the conversation, while a changed prefix costs one recompute either way.
 
 ## Security boundary
 
