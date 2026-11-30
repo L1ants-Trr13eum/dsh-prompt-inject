@@ -37,7 +37,7 @@
 
 **1. 装**（按你的运行方式挑一种）
 
-- `dsh web` / 命令行：`dsh plugin --profile web add ./dsh-prompt-inject-0.2.9.tgz`（profile 换成你实际启动的那个，`dsh web` 用的就是 `web`）
+- `dsh web` / 命令行：`dsh plugin --profile web add ./dsh-prompt-inject-0.2.10.tgz`（profile 换成你实际启动的那个，`dsh web` 用的就是 `web`）
 - 桌面端：设置 → 插件 → 安装，指向本包解出来的目录或 `.tgz`。桌面端的 `desktop` profile 由应用独占，命令行碰不得：`dsh plugin --profile desktop …` 会直接报 `profile "desktop" is managed exclusively by the Electron application`
 - 手工：把包放进 `<DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject`（链接或解压皆可），再在 `cordis.patch.yml` 末尾追加
 
@@ -150,7 +150,7 @@ A **提示词注入** tab joins the row above the conversation (the blank-sessio
 
 **1. Install** (pick one)
 
-- `dsh web` / CLI: `dsh plugin --profile web add ./dsh-prompt-inject-0.2.9.tgz` (`web` is the profile `dsh web` boots; use your own name if it differs)
+- `dsh web` / CLI: `dsh plugin --profile web add ./dsh-prompt-inject-0.2.10.tgz` (`web` is the profile `dsh web` boots; use your own name if it differs)
 - Desktop app: Settings → Plugins → Install, pointing at the unpacked directory or the `.tgz`. The desktop `desktop` profile belongs to the Electron app and the CLI refuses it: `profile "desktop" is managed exclusively by the Electron application`
 - Manual: place the package at `<DSH_HOME>/profiles/<profile>/node_modules/dsh-prompt-inject` (a link or an extracted copy), then append to `cordis.patch.yml`
 
