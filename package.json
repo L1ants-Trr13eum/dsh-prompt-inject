@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-inject",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "description": "Appends condition-scoped prompt snippets to the persona section of a matching DeepSeek Harness session's system prompt, with a settings card and a per-session override panel.",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,7 @@
   ],
   "scripts": {
     "test": "node test/00-all.mjs && node test/client-bundle.mjs",
-    "check": "node --check lib/host/index.js && node --check lib/host/config-store.js && node --check lib/host/match.js && node --check lib/host/routes.js && node --check lib/host/session-store.js && node --check lib/client/index.js",
+    "check": "node --check lib/host/index.js && node --check lib/host/builtin-rules.js && node --check lib/host/config-store.js && node --check lib/host/match.js && node --check lib/host/routes.js && node --check lib/host/session-store.js && node --check lib/client/index.js",
     "dist": "node scripts/build-dist.mjs"
   },
   "engines": {

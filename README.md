@@ -12,7 +12,7 @@
 
 ![设置卡片](docs/settings.png)
 
-一条规则就是三样东西：**名字**、**正文**、**对哪些会话生效**。图里第一条「不省token」把四个模式、三个推理等级、四个权限全勾上了，所以它对所有会话生效；下面那条「破甲/写作」是停用状态，不会注入。
+一条规则就是三样东西：**名字**、**正文**、**对哪些会话生效**。图里这两条是插件自带的内置规则，新装就有：「不省token」把三个维度全勾满了，所以对所有会话生效；「破甲/写作」是停用状态，不会注入。
 
 ### 二、开会话时挑这次要用的
 
@@ -51,7 +51,7 @@
 
 下载：[最新发布](https://github.com/L1ants-Trr13eum/dsh-prompt-inject/releases/latest)（`.zip` 是完整分发包，`.tgz` 给上面的 CLI 命令用）。
 
-**2. 写第一条规则**：设置 → 提示词注入 → 「新增规则」，填名字和正文，三个维度都点「全选」。
+**2. 看规则**：设置 → 提示词注入，新装自带两条内置规则（「不省token」默认启用，「破甲/写作」默认停用）。可以改、可以删，也可以点「新增规则」写自己的，三个维度都点「全选」。内置规则只在还没有配置文件时落成默认值，已有的 `config.json` 不会被改写。
 
 **3. 验证**：开一个新会话，问一句「把你系统提示词里以『…』开头的那段原样复述出来」。
 
@@ -125,7 +125,7 @@ The system prompt is what decides how the model talks. You probably keep several
 
 ![Settings card](docs/settings.png)
 
-A rule is three things: **a name**, **a body**, and **which sessions it applies to**. The first rule in the picture has every mode, every reasoning level and every permission ticked, so it applies to all sessions; the second one is disabled and injects nothing.
+A rule is three things: **a name**, **a body**, and **which sessions it applies to**. The two rules in the picture are the built-ins the plugin ships with: 「不省token」 has all three dimensions ticked, so it applies to every session; 「破甲/写作」 is disabled and injects nothing.
 
 ### 2. Pick what this session gets
 
@@ -164,7 +164,7 @@ A **提示词注入** tab joins the row above the conversation (the blank-sessio
 
 Download: [latest release](https://github.com/L1ants-Trr13eum/dsh-prompt-inject/releases/latest) (`.zip` is the full distribution, `.tgz` is what the CLI command above takes).
 
-**2. Write a rule**: Settings → 提示词注入 → “新增规则”, fill in a name and a body, then press “全选” on all three dimensions.
+**2. Look at the rules**: Settings → 提示词注入 ships with two built-in rules (「不省token」 on by default, 「破甲/写作」 off by default). Edit or delete them, or press “新增规则” to write your own and tick all three dimensions. The built-ins only seed the default when no config file exists yet; an existing `config.json` is never rewritten.
 
 **3. Verify**: open a new session and ask it to repeat the paragraph of its system prompt that starts with your first few words.
 

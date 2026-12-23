@@ -85,7 +85,7 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/api/prompt-inject/config` | `{ ok: true, config }`；文件不存在返回默认配置（不落盘） |
+| GET | `/api/prompt-inject/config` | `{ ok: true, config }`；文件不存在返回默认配置（不落盘），默认配置含两条内置规则 `r-ls-abundance`「不省token」（enabled）与 `r-ylirat`「破甲/写作」（disabled），三维度全 `"all"` |
 | POST | `/api/prompt-inject/config` | body `{ config }`；校验通过后原子写盘 → `{ ok: true, config }`；校验失败 400 `{ ok:false, error }`；跨源 403 |
 | GET | `/api/prompt-inject/options` | `{ ok:true, presets:[{id,label}], permissions:[{id,label}], efforts:[{id,label}] }`；id 去重且顺序稳定，`label` 一定是字符串（空则等于 id） |
 | GET | `/api/prompt-inject/session?sessionId=<id>` | `{ ok:true, sessionId, override, defaultRuleIds, rules }`（见 4.1）；无 sessionId 时 `override:null`、`defaultRuleIds` 为所有 enabled 规则 |

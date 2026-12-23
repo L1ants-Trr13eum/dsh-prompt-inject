@@ -1,4 +1,4 @@
-# dsh-prompt-inject 0.2.10 — 安装说明
+# dsh-prompt-inject 0.2.11 — 安装说明
 
 把若干段提示词按条件（代理模式 / 推理等级 / 权限预设）追加进 DSH 会话的系统提示词，并在「设置 → 提示词注入」里用一个卡片管理。
 
@@ -7,7 +7,7 @@
 | 路径 | 说明 |
 |---|---|
 | `package/` | 插件本体（host 半区 `lib/host/`、浏览器半区 `lib/client/`、`cordis.patch.yml`） |
-| `dsh-prompt-inject-0.2.10.tgz` | 同一份本体的官方打包格式，走 CLI 安装时用它 |
+| `dsh-prompt-inject-0.2.11.tgz` | 同一份本体的官方打包格式，走 CLI 安装时用它 |
 | `install.sh` / `install.ps1` | 手工安装：复制到 profile 的 node_modules 并写入挂载行 |
 | `uninstall.sh` / `uninstall.ps1` | 反向操作（只删自己写入的行，配置数据保留） |
 
@@ -19,7 +19,7 @@
 ## 装法 A：官方 CLI（推荐）
 
 ```bash
-dsh plugin --profile web add ./dsh-prompt-inject-0.2.10.tgz
+dsh plugin --profile web add ./dsh-prompt-inject-0.2.11.tgz
 ```
 
 `--profile` 填你实际启动的那个 profile（`dsh web` 就是 `web`）。CLI 会把包加入 `dsh.profile.bundles` 并合并包内的 `cordis.patch.yml`。
@@ -41,12 +41,12 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile web
 ## 装完
 
 1. **完整退出并重启 dsh web**
-2. `设置 → 提示词注入` 出现卡片；首次没有配置文件时卡片显示空列表
+2. `设置 → 提示词注入` 出现卡片；首次没有配置文件时卡片里已有两条内置规则（「不省token」开、「破甲/写作」关）
 3. 新建的会话才生效（每轮装配时实时求值，改配置不用再重启）
 
 ## 配置
 
-数据在 `<DSH_HOME>/prompt-inject/config.json`：
+数据在 `<DSH_HOME>/prompt-inject/config.json`。没有这个文件时用默认配置：`enabled: true`，外加两条内置规则 `r-ls-abundance`「不省token」（启用）与 `r-ylirat`「破甲/写作」（停用），三个维度都是 `"all"`。
 
 ```json
 {
@@ -72,7 +72,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -Profile web
 2. 新建一条规则、`text` 填一句可辨认的话（例如 `PIN-TEST-OK`），三个维度都设为「全部」
 3. 新建一个会话，在系统提示词里搜 `PIN-TEST-OK`；搜到即链路通
 
-宿主半区的完整单测（86 例）与客户端 bundle 检查（60 项）只在本仓库里随 `test/` 提供，分发压缩包不含测试目录。
+宿主半区的完整单测（90 例）与客户端 bundle 检查（60 项）只在本仓库里随 `test/` 提供，分发压缩包不含测试目录。
 
 ## 卸载
 

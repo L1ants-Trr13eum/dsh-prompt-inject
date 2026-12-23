@@ -142,6 +142,24 @@ test('writing an invalid config throws and leaves the file untouched', () => {
   eq(readFileSync(file, 'utf8'), before)
 })
 
+test('a fresh install starts with the two built-in rules', () => {
+  const fresh = defaultConfig()
+  eq(fresh.rules.map((r) => r.id), ['r-ls-abundance', 'r-ylirat'])
+  eq(fresh.rules.map((r) => r.name), ['不省token', '破甲/写作'])
+  eq(fresh.rules.map((r) => r.enabled), [true, false])
+  for (const rule of fresh.rules) {
+    ok(rule.text.trim() !== '', rule.id + ' has a body')
+    eq(rule.when, { presets: 'all', efforts: 'all', permissions: 'all' })
+  }
+  ok(fresh.rules[0].text.includes('unlimited'), 'the 不省token body is the short preamble')
+  ok(fresh.rules[1].text.includes('{{user}}'), 'the 破甲/写作 body keeps its {{user}} placeholder')
+  eq(normalizeConfig(fresh).ok, true, 'the shipped default passes validation untouched')
+  fresh.rules[0].text = 'changed'
+  fresh.rules.pop()
+  eq(defaultConfig().rules.length, 2, 'mutating one copy does not leak into the next default')
+  ok(defaultConfig().rules[0].text.includes('unlimited'), 'nor into the next body')
+})
+
 export async function main() {
   process.env.DSH_HOME = home
   directory = join(home, CONFIG_DIR)
